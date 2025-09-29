@@ -33,11 +33,25 @@ try {
       continue;
     }
 
+    //get coordinates longitude and latitude from geometry
+    const [longitude, latitude] = geo.coordinates;
+
+    // push station object into the tempoarary array
+    stations.push({ name: prop.stop_name, line: prop.route_id, latitude, longitude });
   }
+  //Save stations into global variable
+  STATIONS = stations;
 
+  // confirmation msg for now to check the file was loaded
+  console.log(`${STATIONS.length} STM stations are Loaded`);
 } catch (err) {
+  // If file could not be read, log an ere msg
+  console.error('fail to load STM data:', err.message);
 
+  // exit so server never start
+  process.exit(1);
 }
+
 
 
 
