@@ -11,7 +11,7 @@ let STATIONS = [];
 
 try {
   // rad the STM GeoJSON file asynchronously
-  const raw = await readFile('./server/data/stm_arrets_sig.geojson', 'utf-8');
+  const raw = await readFile('./data/stm_arrets_sig.geojson', 'utf-8');
   //Parse the raw JSON string into a js object
   const geo = JSON.parse(raw);
 
@@ -52,7 +52,10 @@ try {
   process.exit(1);
 }
 
-
+// GET /api/health endpoint that returns JSON obj that confirms how many stattions are loaded
+app.get('/', (req, res) => {
+  res.json({ stationsLoaded: STATIONS.length });
+});
 
 
 app.listen(port, () => {
