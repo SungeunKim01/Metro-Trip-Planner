@@ -1,12 +1,42 @@
+// read STM GeoJSON once then start Express, 
+
 import express from 'express';
+import { readFile } from 'node:fs/promises';
 
 const app = express();
 const port = 3000;
 
-//Remove this test route
-app.get('/', (req, res) => {
-  res.send('Hello World!');
-});
+//array to hold station objects once loaded
+let STATIONS = [];
+
+try {
+  // rad the STM GeoJSON file asynchronously
+  const raw = await readFile('./server/data/stm_arrets_sig.geojson', 'utf-8');
+  //Parse the raw JSON string into a js object
+  const geo = JSON.parse(raw);
+
+  //temp array to collect station entries
+  const stations = [];
+
+  // iterate each features in geojson 
+  for (const f of geo.features) {
+    //contains stop_name, stop_url, route_id
+    const prop = f.properties;
+    //contains coordinates
+    const geo = f.geometry;
+
+    //keep features that have no empty stop_url
+    if (!p.stop_url) {
+      continue;
+    }
+
+  }
+
+} catch (err) {
+
+}
+
+
 
 app.listen(port, () => {
   console.log(`Example app app listening at http://localhost:${port}`);
