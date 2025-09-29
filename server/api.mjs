@@ -26,7 +26,10 @@ try {
     const geo = f.geometry;
 
     //keep features that have no empty stop_url
-    if (!p.stop_url) {
+    if (!prop.stop_url) {
+      continue;
+    }
+    if (!['1', '2', '4', '5'].includes(String(prop.route_id))) {
       continue;
     }
 
