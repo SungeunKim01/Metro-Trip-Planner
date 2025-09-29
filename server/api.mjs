@@ -52,11 +52,10 @@ try {
   process.exit(1);
 }
 
-// GET /api/health endpoint that returns JSON obj that confirms how many stattions are loaded
-app.get('/', (req, res) => {
-  res.json({ stationsLoaded: STATIONS.length });
+// return list of stations 
+app.get('/api/stations', (req, res) => {
+  res.json(STATIONS);
 });
-
 
 app.listen(port, () => {
   console.log(`Example app app listening at http://localhost:${port}`);
