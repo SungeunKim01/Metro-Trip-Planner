@@ -8,6 +8,7 @@ const port = 3000;
 
 //array to hold station objects once loaded
 let STATIONS = [];
+// group stations by metro line in STATIONS_BY_LINE, so easier lookup of stations by line for dropdowns and routing
 let STATIONS_BY_LINE = { '1': [], '2': [], '4': [], '5': [] };
 
 try {
@@ -41,11 +42,17 @@ try {
     // push station object into the tempoarary array
     stations.push({ name: prop.stop_name, line, latitude, longitude });
   }
+  const st_by_Line = { '1': [], '2': [], '4': [], '5': [] };
+  for (const station of stations) {
+    byLine[station.line].push(station);
+  }
   //Save stations into global variable
   STATIONS = stations;
+  STATIONS_BY_LINE = st_by_Line;
 
   // confirmation msg for now to check the file was loaded
   console.log(`${STATIONS.length} STM stations are Loaded`);
+
 } catch (err) {
   // If file could not be read, log an ere msg
   console.error('fail to load STM data:', err.message);
@@ -53,6 +60,20 @@ try {
   // exit so server never start
   process.exit(1);
 }
+
+// 1st dropdown shows name of the lilne
+function getAllStation() {
+  return STATIONS.map(({ name, line }) => ({ name, line }));
+}
+//2nd dropdown shows same line as the select5ed start station
+function getStationsOnSameLine(startStName) {
+  const start = STATIONS.find(st => st.name === startStName);
+  if (!start) {
+    return null;
+  }
+  return STATIONS_BY_LINE[start.line].map(({ name, line }) => ({ name, line }));
+}
+
 
 // return list of stations 
 app.get('/', (req, res) => {
