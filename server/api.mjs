@@ -8,6 +8,7 @@ const port = 3000;
 
 //array to hold station objects once loaded
 let STATIONS = [];
+let STATIONS_BY_LINE = { '1': [], '2': [], '4': [], '5': [] };
 
 try {
   // rad the STM GeoJSON file asynchronously
@@ -23,21 +24,22 @@ try {
     //contains stop_name, stop_url, route_id
     const prop = f.properties;
     //contains coordinates
-    const geo = f.geometry;
+    const geom = f.geometry;
 
-    //keep features that have no empty stop_url
+    //keep features that have no empty stop_url and route_id in 1,2,4,5
     if (!prop.stop_url) {
       continue;
     }
-    if (!['1', '2', '4', '5'].includes(String(prop.route_id))) {
+    const line = String(prop?.route_id);
+    if (!['1', '2', '4', '5'].includes(line)) {
       continue;
     }
 
     //get coordinates longitude and latitude from geometry
-    const [longitude, latitude] = geo.coordinates;
+    const [longitude, latitude] = geom.coordinates;
 
     // push station object into the tempoarary array
-    stations.push({ name: prop.stop_name, line: prop.route_id, latitude, longitude });
+    stations.push({ name: prop.stop_name, line, latitude, longitude });
   }
   //Save stations into global variable
   STATIONS = stations;
@@ -53,7 +55,7 @@ try {
 }
 
 // return list of stations 
-app.get('/api/stations', (req, res) => {
+app.get('/', (req, res) => {
   res.json(STATIONS);
 });
 
