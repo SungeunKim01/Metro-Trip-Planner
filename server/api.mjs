@@ -44,7 +44,7 @@ try {
   }
   const st_by_Line = { '1': [], '2': [], '4': [], '5': [] };
   for (const station of stations) {
-    byLine[station.line].push(station);
+    st_by_Line[station.line].push(station);
   }
   //Save stations into global variable
   STATIONS = stations;
@@ -74,10 +74,19 @@ function getStationsOnSameLine(startStName) {
   return STATIONS_BY_LINE[start.line].map(({ name, line }) => ({ name, line }));
 }
 
-
-// return list of stations 
+// api endpoint - testing 1st dropdown
 app.get('/', (req, res) => {
-  res.json(STATIONS);
+  res.json(getAllStation());
+});
+
+// api endpoint - testing 2nd dropdown that list stations on the same line
+app.get('/sameline', (req, res) => {
+  const start = req.query.start;
+  const result = getStationsOnSameLine(start);
+  if (!result) {
+    return res.status(404).json({ error: 'Start station not found' });
+  }
+  res.json(result);
 });
 
 app.listen(port, () => {
