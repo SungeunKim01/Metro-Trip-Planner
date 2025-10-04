@@ -49,10 +49,6 @@ try {
   //Save stations into global variable
   STATIONS = stations;
   STATIONS_BY_LINE = st_by_Line;
-
-  // confirmation msg for now to check the file was loaded
-  console.log(`${STATIONS.length} STM stations are Loaded`);
-
 } catch (err) {
   // If file could not be read, log an ere msg
   console.error('fail to load STM data:', err.message);
@@ -80,8 +76,8 @@ function getPathOnSameLine(line, startStName, endStName) {
   // getting array of stattion for this line or empty array i line is not found
   const stationsOnLine = STATIONS_BY_LINE[line] || [];
   // Find positions of start&end stations in array
-  const startIndex  = arr.findIndex(st => st.name === startStName);
-  const endIndex = arr.findIndex(st => st.name === endStName);
+  const startIndex  = stationsOnLine.findIndex(st => st.name === startStName);
+  const endIndex = stationsOnLine.findIndex(st => st.name === endStName);
   // return null if either station is not found
   if (startIndex === -1 || endIndex === -1) {
     return null;
@@ -109,6 +105,27 @@ app.get('/sameline', (req, res) => {
   if (!result) {
     return res.status(404).json({ error: 'Start station not found' });
   }
+  res.json(result);
+});
+
+// path - station btw start and end (same line)
+app.get('/path', (req, res) => {
+  const { line, start, end } = req.query || {};
+
+  // return error if any of the required values are missing
+  if (!line || !start || !end) {
+    return res.status(400).json({ error: { code: 400, message: 'line, start, end are required' } });
+  }
+  // only allow metro lines 1, 2, 4, 5, otherwisse, return error
+  if (!['1', '2', '4', '5'].includes(String(line))) {
+    return res.status(400).json({ error: { code: 400, message: 'invalid line: should be ethier line 1,2,4, or 5' } });
+  }
+  //get the path of stations on this line, and return error if either start or end station name is not found on this line
+  const result = getPathOnSameLine(String(line), start, end);
+  if (!result) {
+    return res.status(404).json({ error: { code: 404, message: 'start / end not found on this line' } });
+  }
+  //return json with line number and the list of stations llike {name, line}
   res.json(result);
 });
 
