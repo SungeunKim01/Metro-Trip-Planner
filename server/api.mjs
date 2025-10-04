@@ -61,6 +61,7 @@ try {
   process.exit(1);
 }
 
+
 // 1st dropdown shows name of the lilne
 function getAllStation() {
   return STATIONS.map(({ name, line }) => ({ name, line }));
@@ -72,6 +73,28 @@ function getStationsOnSameLine(startStName) {
     return null;
   }
   return STATIONS_BY_LINE[start.line].map(({ name, line }) => ({ name, line }));
+}
+
+// get trip path, the stations btw start and end on a single line
+function getPathOnSameLine(line, startStName, endStName) {
+  // getting array of stattion for this line or empty array i line is not found
+  const stationsOnLine = STATIONS_BY_LINE[line] || [];
+  // Find positions of start&end stations in array
+  const startIndex  = arr.findIndex(st => st.name === startStName);
+  const endIndex = arr.findIndex(st => st.name === endStName);
+  // return null if either station is not found
+  if (startIndex === -1 || endIndex === -1) {
+    return null;
+  }
+  //which index comes 1st and comes later bc user can pick start & end in either direction
+  const lowIndex  = Math.min(startIndex, endIndex);
+  const highIndex = Math.max(startIndex, endIndex);
+
+  //slice out the stations btw lowIndex and highIndex, +1 to including end stattion
+  let path = stationsOnLine.slice(lowIndex, highIndex + 1);
+
+  // Return only name and line for each station
+  return path.map(st => ({ name: st.name, line: st.line }));
 }
 
 // api endpoint - testing 1st dropdown
