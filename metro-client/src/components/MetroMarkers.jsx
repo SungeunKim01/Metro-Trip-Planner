@@ -1,3 +1,5 @@
+//render one marker per station, show Wikipedia popup on click, and draw a colored polyline for the trip
+
 import { Icon  } from 'leaflet';
 import { 
   Marker,
@@ -13,17 +15,50 @@ const customIcon = new Icon({
   iconAnchor: [22, 30]
 });
 
-export default function MetroMarkers({route}) {
-  const points = route.map(position => position.coordinates);
-  //beware, hardcoded!!!
+//stm line colors
+const LINE_COLORS = {
+  1: "#009F4D",
+  2: "#F28E1C",
+  4: "#FFD300",
+  5: "#0072BC",
+};
+
+
+// markers- [{ name, line, coordinates: [lat, lng] }]
+//popup - { lat, lng, html } | null
+//markerClick - function(station) will fetch Wikipedia and set \popup
+// polylinePositions - Array<[lat, lng]> | null
+// line - 1, 2, 4,5 str
+export default function MetroMarkers({markers = [],
+  popup = null,
+  markerClick = () => {},
+  polylinePositions = null,
+  line,
+}) {
+  const color = LINE_COLORS[line] || "black";
+
   return (
     <>
-      <Marker position={route[0].coordinates} icon={customIcon} >
-        <Popup><p>A point</p></Popup>
-      </Marker>
-      <Marker position={route[1].coordinates} icon={customIcon} />
-      <Marker position={route[2].coordinates} icon={customIcon} />
-      <Polyline pathOptions={{color: route[0].color}} positions={points} />
+      {markers.map((m, i) => {
+        const [lat, lng] = m.coordinates;
+
+        // This marker is active if its coordinates match the popup coordinates
+        const isActive = !!popup && popup.lat === lat && popup.lng === lng;
+
+        // title -station name
+        //snippet - short description from Wikipedia
+        // Wikipedia search api returns small html so strip tags inline
+        //link
+        const title = isActive && popup?.title ? popup.title : m.name;
+        const desc = isActive && popup?.snippet
+          //removes html tags from the snippet that the Wikipedia search api returns
+          // /g finds all matches
+          // <[^>]+> pattern for html tag - <, then one or more char that are not >, then >
+          ? String(popup.snippet).replace(/<[^>]+>/g, "")
+          // Replacing with "" strips those tags
+          : "";
+        const link = isActive && popup?.pageUrl ? popup.pageUrl : null;
+      })}
     </>
   );
 }
