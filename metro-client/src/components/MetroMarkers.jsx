@@ -77,6 +77,13 @@ export default function MetroMarkers({markers = [],
           </Marker>
         );
       })}
+      /* draw line trip path when it has more than two points
+        - positions = [[lat,lng], [lat,lng], ...] in the correct order
+        - color = stm line color
+      */
+      {polylinePositions.length >= 2 && (
+        <Polyline pathOptions={{color}} positions={polylinePositions}/>
+      )}
     </>
   );
 }
