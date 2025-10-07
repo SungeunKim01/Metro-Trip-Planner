@@ -26,7 +26,7 @@ const LINE_COLORS = {
 
 // markers- [{ name, line, coordinates: [lat, lng] }]
 //popup - { lat, lng, html } | null
-//markerClick - function(station) will fetch Wikipedia and set \popup
+//markerClick - fetch Wikipedia and set \popup
 // polylinePositions - Array<[lat, lng]> | null
 // line - 1, 2, 4,5 str
 export default function MetroMarkers({markers = [],
@@ -58,6 +58,24 @@ export default function MetroMarkers({markers = [],
           // Replacing with "" strips those tags
           : "";
         const link = isActive && popup?.pageUrl ? popup.pageUrl : null;
+
+        return (
+          <Marker
+            key={`${m.name}-${m.line}-${i}`}
+            position={[lat, lng]}
+            icon={customIcon}
+            eventHandlers={{ click: () => markerClick(m) }}
+          >
+            <Popup>
+              <p>{title}</p>
+              {desc && (<p>{desc}</p>)}
+              {link ? 
+              (<a href={link}>Read more on Wikipedia</a>) : 
+              (!isActive && (<p>Line {m.line} - click marker to load Wikipedia</p>))
+              }
+            </Popup>
+          </Marker>
+        );
       })}
     </>
   );
