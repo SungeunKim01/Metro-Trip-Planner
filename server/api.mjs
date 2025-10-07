@@ -94,12 +94,12 @@ function getPathOnSameLine(line, startStName, endStName) {
 }
 
 //---------------------
-// api endpoint - testing 1st dropdown
+// api endpoint - 1st dropdown
 app.get('/', (req, res) => {
   res.json(getAllStation());
 });
 
-// api endpoint - testing 2nd dropdown that list stations on the same line
+// api endpoint - 2nd dropdown that list stations on the same line
 // I will remove this later but testing with this is working: http://localhost:3000/sameline?start=Station%20Angrignon
 app.get('/sameline', (req, res) => {
   const start = req.query.start;
@@ -137,8 +137,27 @@ app.get('/path', (req, res) => {
 app.use(express.static('../metro-client/dist'));
 
 
-
-
-app.listen(port, () => {
-  console.log(`Example app app listening at http://localhost:${port}`);
+//---------------------
+// Start the HTTP server
+const server = app.listen(port, () => {
+  console.log(`Server listening on http://localhost:${port}`);
 });
+
+//for unix - log, stop accepting new connections, nd close the server
+// I used this code snippet from Assignment2 that is provided by professor
+process.on('SIGTERM', () => {
+  console.debug('SIGTERM signal received: closing HTTP server');
+  server.close(() => {
+    console.debug('HTTP server closed');
+  });
+});
+
+// for window
+// I used this code snippet from Assignment2 that is provided by professor, just changed SIGTERM to use SIGINT 
+process.on('SIGINT', () => {
+  console.debug('SIGINT signal received: closing HTTP server');
+  server.close(() => {
+    console.debug('HTTP server closed');
+  });
+});
+
