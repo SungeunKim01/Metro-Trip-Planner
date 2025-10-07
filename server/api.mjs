@@ -56,7 +56,7 @@ try {
   // exit so server never start
   process.exit(1);
 }
-
+//---------------------
 
 // 1st dropdown shows name of the lilne
 function getAllStation() {
@@ -93,12 +93,14 @@ function getPathOnSameLine(line, startStName, endStName) {
   return path.map(st => ({ name: st.name, line: st.line }));
 }
 
+//---------------------
 // api endpoint - testing 1st dropdown
 app.get('/', (req, res) => {
   res.json(getAllStation());
 });
 
 // api endpoint - testing 2nd dropdown that list stations on the same line
+// I will remove this later but testing with this is working: http://localhost:3000/sameline?start=Station%20Angrignon
 app.get('/sameline', (req, res) => {
   const start = req.query.start;
   const result = getStationsOnSameLine(start);
@@ -109,6 +111,7 @@ app.get('/sameline', (req, res) => {
 });
 
 // path - station btw start and end (same line)
+// I will remove this later but testing with this is working: http://localhost:3000/path?line=1&start=Station%20Angrignon&end=Station%20Verdun
 app.get('/path', (req, res) => {
   const { line, start, end } = req.query || {};
 
@@ -128,6 +131,13 @@ app.get('/path', (req, res) => {
   //return json with line number and the list of stations llike {name, line}
   res.json(result);
 });
+
+//---------------------
+//build client into ../metro-client/dist and let Express serve it
+app.use(express.static('../metro-client/dist'));
+
+
+
 
 app.listen(port, () => {
   console.log(`Example app app listening at http://localhost:${port}`);
