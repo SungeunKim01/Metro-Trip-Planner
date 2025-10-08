@@ -39,8 +39,64 @@ function App() {
     loadStations();
   }, []);
 
+<<<<<<< HEAD
+=======
+  // fetch stations on the same line when the start change
+  useEffect(() => {
+    setEnd("");
+    setTrip([]);
+    setPopup(null);
+
+    if (!start) {
+      setSameLine([]);
+      return;
+    }
+
+    async function loadSameLine() {
+      try {
+        //I used encodeURIComponent, not encodeURI bc spaces, &, ?, #, =, etc are safely escaped
+        const res = await fetch(`/sameline?start=${encodeURIComponent(start)}`);
+        const data = await res.json();
+        setSameLine(data);
+        setError("");
+      } catch (e) {
+        setError("E: Cant fetch stations on the same line");
+        setSameLine([]);
+      }
+    }
+    loadSameLine();
+  }, [start]);
+
+  // Fetch the ordered path when start and end are chosen by use
+  useEffect(() => {
+    if (!start || !end) {
+      setTrip([]);
+      return;
+    }
+
+    async function loadTrip() {
+      try {
+        // here also I used encodeURIComponent, not encodeURI bc spaces, &,?, #, =, etc are safely escaped
+        const url = `/path?line=${encodeURIComponent(startLineValue)}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        setTrip(data);
+        setError("");
+      } catch (e) {
+        setError("e: Cannot load trip for the selected line");
+        setTrip([]);
+      }
+    }
+    loadTrip();
+  }, [start, end, allStations]);
+
+
+>>>>>>> 0a79497 (derive line from start, fetch ordered trip on Start/End, and render RouteBlocks)
   // sorted opt this kept duplicates
   const options = [...allStations].sort((a, b) => a.name.localeCompare(b.name));
+  //derive the start line - pass it to <RouteBlocks/>
+  const startLineValue = (allStations.find(s => s.name === start)?.line ?? "");
+
 
   return (
     <div>
@@ -48,6 +104,7 @@ function App() {
       <p>{error}</p>
       <h3>Select Start and End Stations</h3>
 
+<<<<<<< HEAD
       <label>Start Station&nbsp;</label>
       <select
         id="start"
@@ -61,6 +118,25 @@ function App() {
           </option>
         ))}
       </select>
+=======
+      <div>
+          <label>End Station</label>
+          <select
+            id="end"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+            disabled={!start || sameLine.length === 0}>
+            <option value="">-- Select End --</option>
+            {sameLine.map(({ name, line }, i) => (
+              <option key={`${name}-${line}-${i}`} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+      <RouteBlocks line={startLineValue} stations={trip}/>
+>>>>>>> 0a79497 (derive line from start, fetch ordered trip on Start/End, and render RouteBlocks)
     </div>
   );
 }
