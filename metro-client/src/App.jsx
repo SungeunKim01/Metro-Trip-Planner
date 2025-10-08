@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 import './App.css';
 import MapExample from './components/MapExample';
 
@@ -10,9 +10,9 @@ function App() {
   const [sameLine, setSameLine] = useState([]);
   //Path results - [{name,line}]
   const [trip, setTrip] = useState([]);
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [error, setError] = useState("");
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [error, setError] = useState('');
 
 
   return (

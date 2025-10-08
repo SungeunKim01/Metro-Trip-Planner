@@ -1,3 +1,4 @@
+/* eslint-disable no-inline-comments */
 import { 
   MapContainer, 
   TileLayer
@@ -14,11 +15,11 @@ export default function MapExample({
   popup = null,
   markerClick = () => {},
   polylinePositions = null,
-  line = "2", // default to orange line if not provided
+  line = '2', // default to orange line if not provided
 }) {
   const attribution =
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-  const tileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
   
   return (
     <div className="ui-container">
