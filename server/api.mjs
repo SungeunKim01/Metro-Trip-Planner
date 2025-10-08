@@ -1,3 +1,5 @@
+/* eslint-disable camelcase */
+/* eslint-disable max-len */
 // read STM GeoJSON once then start Express, 
 
 import express from 'express';
@@ -95,7 +97,7 @@ function getPathOnSameLine(line, startStName, endStName) {
 
 //---------------------
 // api endpoint - 1st dropdown
-app.get('/', (req, res) => {
+app.get('/stations', (req, res) => {
   res.json(getAllStation());
 });
 
@@ -160,4 +162,3 @@ process.on('SIGINT', () => {
     console.debug('HTTP server closed');
   });
 });
-
