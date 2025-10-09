@@ -89,7 +89,7 @@ function getPathOnSameLine(line, startStName, endStName) {
   const highIndex = Math.max(startIndex, endIndex);
 
   //slice out the stations btw lowIndex and highIndex, +1 to including end stattion
-  let path = stationsOnLine.slice(lowIndex, highIndex + 1);
+  const path = stationsOnLine.slice(lowIndex, highIndex + 1);
 
   // Return only name and line for each station
   return path.map(st => ({ name: st.name, line: st.line, coordinates: [st.latitude, st.longitude], }));
@@ -142,14 +142,17 @@ app.use(express.static('../metro-client/dist'));
 //---------------------
 // Start the HTTP server
 const server = app.listen(port, () => {
+  // eslint-disable-next-line no-console
   console.log(`Server listening on http://localhost:${port}`);
 });
 
 //for unix - log, stop accepting new connections, nd close the server
 // I used this code snippet from Assignment2 that is provided by professor
 process.on('SIGTERM', () => {
+  // eslint-disable-next-line no-console
   console.debug('SIGTERM signal received: closing HTTP server');
   server.close(() => {
+    // eslint-disable-next-line no-console
     console.debug('HTTP server closed');
   });
 });
@@ -157,8 +160,10 @@ process.on('SIGTERM', () => {
 // for window
 // I used this code snippet from Assignment2 that is provided by professor, just changed SIGTERM to use SIGINT 
 process.on('SIGINT', () => {
+  // eslint-disable-next-line no-console
   console.debug('SIGINT signal received: closing HTTP server');
   server.close(() => {
+    // eslint-disable-next-line no-console
     console.debug('HTTP server closed');
   });
 });

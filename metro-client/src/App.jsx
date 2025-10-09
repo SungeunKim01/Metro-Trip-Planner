@@ -7,7 +7,7 @@ import RouteBlocks from './components/RouteBlocks';
 function App() {
   //Set it dynamically in React
   useEffect(() => {
-    document.title = "Metro Trip Planner";
+    document.title = 'Metro Trip Planner';
   }, []);
 
   // 1st dropdown
@@ -27,6 +27,9 @@ function App() {
 
   const [error, setError] = useState('');
 
+  //derive the start line - pass it to <RouteBlocks/>
+  const startLineValue = allStations.find(s => s.name === start)?.line ?? '';
+
   //load all stations
   useEffect(() => {
     async function loadStations() {
@@ -36,7 +39,7 @@ function App() {
         const data = await res.json();
         setAllStations(data);
         setError('');
-      } catch (e) {
+      } catch {
         setError('Server unavailable');
         setAllStations([]);
       }
@@ -46,7 +49,7 @@ function App() {
 
   // fetch stations on the same line when the start change
   useEffect(() => {
-    setEnd("");
+    setEnd('');
     setTrip([]);
     setPopup(null);
 
@@ -61,9 +64,9 @@ function App() {
         const res = await fetch(`/sameline?start=${encodeURIComponent(start)}`);
         const data = await res.json();
         setSameLine(data);
-        setError("");
-      } catch (e) {
-        setError("E: Cant fetch stations on the same line");
+        setError('');
+      } catch {
+        setError('E: Cant fetch stations on the same line');
         setSameLine([]);
       }
     }
@@ -79,32 +82,60 @@ function App() {
 
     async function loadTrip() {
       try {
-        // here also I used encodeURIComponent, not encodeURI bc spaces, &,?, #, =, etc are safely escaped
-        const url = `/path?line=${encodeURIComponent(startLineValue)}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+        // trim so => '1' | '2' | '4' | '5'
+        const lineParam = String(startLineValue || '').trim();
+        if (!lineParam) {
+          setError('e: Missing line for selected start');
+          setTrip([]);
+          return;
+        }
+        // here also I used encodeURIComponent, not encodeURI bc spaces,
+        //  &,?, #, =, etc are safely escaped
+        const url =
+        '/path?line=' + encodeURIComponent(lineParam) +
+        '&start=' + encodeURIComponent(start) +
+        '&end=' + encodeURIComponent(end);
+
         const res = await fetch(url);
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setError('e: ' + (err?.message || 'Cannot load trip'));
+          setTrip([]);
+          return;
+        }
+
         const data = await res.json();
+
+        if (!Array.isArray(data)) {
+          setError('e: trip response is not a list');
+          setTrip([]);
+          return;
+        }
+
         setTrip(data);
-        setError("");
-      } catch (e) {
-        setError("e: Cannot load trip for the selected line");
+        setError('');
+      } catch {
+        setError('e: Cannot load trip for the selected line');
         setTrip([]);
       }
     }
     loadTrip();
-  }, [start, end, allStations]);
+  }, [start, end, startLineValue]);
 
   // Wikipedia - using normal fetch(url)
   async function fetchWiki(stName) {
     //convert spaces to underscores and append _Station, then encode
-    const format = encodeURI(stName.replace(/\s+/g, "_") + "_Station");
-    const base = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&formatversion=2&srsearch=";
+    const format = encodeURI(stName.replace(/\s+/g, '_') + '_Station');
+    const base = 'https://en.wikipedia.org/w/api.php' +
+                  '?action=query&format=json&origin=*&list=search&formatversion=2&srsearch=';
 
     const res = await fetch(base + format);
     const data = await res.json();
     const first = data?.query?.search?.[0];
 
     if (!first) {
-      return { title: stName, snippet: "", pageUrl: null };
+      return { title: stName, snippet: '', pageUrl: null };
     }
     return {
       title: first.title,
@@ -119,31 +150,31 @@ function App() {
       const wiki = await fetchWiki(station.name);
       setPopup({ lat, lng, ...wiki });
     } catch {
-      setPopup({ lat, lng, title: station.name, snippet: "", pageUrl: null });
+      setPopup({ lat, lng, title: station.name, snippet: '', pageUrl: null });
     }
   }
 
 
   // sorted opt this kept duplicates
   const options = [...allStations].sort((a, b) => a.name.localeCompare(b.name));
-  //derive the start line - pass it to <RouteBlocks/>
-  const startLineValue = (allStations.find(s => s.name === start)?.line ?? "");
 
   //markers - one per station in the ordered trip, thsi uses coordinates from /path
-  const markers = trip
-  .filter(t => Array.isArray(t.coordinates) && t.coordinates.length === 2)
-  .map((t, i) => ({
-    name: t.name,
-    line: t.line,
-    coordinates: [Number(t.coordinates[0]), Number(t.coordinates[1])],
-    _key: `${t.name}-${t.line}-${i}`,
-  }));
+  const markers = trip.
+    filter(t => Array.isArray(t.coordinates) && t.coordinates.length === 2).
+    map((t, i) => ({
+      name: t.name,
+      line: t.line,
+      coordinates: [Number(t.coordinates[0]), Number(t.coordinates[1])],
+      _key: `${t.name}-${t.line}-${i}`,
+    }));
 
   
   //Polyline points from the ordered trip - also this use coordinates already provided by /path
-  const polylinePositions = trip
-  .map(t => (Array.isArray(t.coordinates) ? [Number(t.coordinates[0]), Number(t.coordinates[1])] : null))
-  .filter(Boolean);
+  const polylinePositions = trip.
+    map(t => Array.isArray(t.coordinates) ? 
+      [Number(t.coordinates[0]), Number(t.coordinates[1])] 
+      : null).
+    filter(Boolean);
 
 
   return (
@@ -159,26 +190,26 @@ function App() {
         onChange={(e) => setStart(e.target.value)}
         disabled={allStations.length === 0}>
         <option value="">-- Select Start --</option>
-        {options.map((s, i) => (
+        {options.map((s, i) => 
           <option key={`${s.name}-${s.line}-${i}`} value={s.name}>
             {s.name}
           </option>
-        ))}
+        )}
       </select>
       <div>
-          <label>End Station </label>
-          <select
-            id="end"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-            disabled={!start || sameLine.length === 0}>
-            <option value="">-- Select End --</option>
-            {sameLine.map(({ name, line }, i) => (
-              <option key={`${name}-${line}-${i}`} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+        <label>End Station </label>
+        <select
+          id="end"
+          value={end}
+          onChange={(e) => setEnd(e.target.value)}
+          disabled={!start || sameLine.length === 0}>
+          <option value="">-- Select End --</option>
+          {sameLine.map(({ name, line }, i) => 
+            <option key={`${name}-${line}-${i}`} value={name}>
+              {name}
+            </option>
+          )}
+        </select>
       </div>
 
       <RouteBlocks line={startLineValue} stations={trip}/>

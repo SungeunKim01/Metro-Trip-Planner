@@ -24,11 +24,11 @@ export default function RouteBlocks({ line, stations }) {
       </h4>
             
       <div className="routeBlocks_blocks">
-        {stations.map((st, i) => (
+        {stations.map((st, i) => 
           <div key={`${st.name}-${st.line}-${i}`} className="routeBlocks_block" title={`Line ${st.line}`}>
             {st.name}
           </div>
-        ))}
+        )}
       </div>
     </section>
   );

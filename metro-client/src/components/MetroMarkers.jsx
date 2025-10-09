@@ -48,7 +48,7 @@ export default function MetroMarkers({
         const [lat, lng] = m.coordinates;
 
         // This marker is active if its coordinates match the popup coordinates
-        const isActive = !!popup && popup.lat === lat && popup.lng === lng;
+        const isActive = Boolean(popup) && popup.lat === lat && popup.lng === lng;
 
         // title -station name
         //snippet - short description from Wikipedia
@@ -76,7 +76,7 @@ export default function MetroMarkers({
               {desc && <p>{desc}</p>}
               {link ? 
                 <a href={link}>Read more on Wikipedia</a> : 
-                !isActive && (<p>Line {m.line} - click marker to load Wikipedia</p>)
+                !isActive && <p>Line {m.line} - click marker to load Wikipedia</p>
               }
             </Popup>
           </Marker>
