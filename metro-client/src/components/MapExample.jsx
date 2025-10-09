@@ -1,3 +1,4 @@
+/* eslint-disable no-inline-comments */
 import { 
   MapContainer, 
   TileLayer
@@ -9,29 +10,17 @@ import './Map.css';
 // See https://www.youtube.com/watch?v=jD6813wGdBA if you want to customize the map
 // further (optional)
 
-export default function MapExample() {
-  const points =  [ 
-    {
-      name: 'one',
-      coordinates: [45.446465999988021, -73.603118],
-      color: 'lime'
-    },
-    {
-      name: 'two',
-      coordinates: [45.501342315993, -73.60383900042255],
-      color: 'lime'
-    },
-    {
-      name: 'three',
-      coordinates: [45.520830163089066, -73.58006390089389],
-      color: 'lime'
-    },
-  ];
-  const attribution = 
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+export default function MapExample({
+  markers = [],
+  popup = null,
+  markerClick = () => {},
+  polylinePositions = null,
+  line = '2', // default to orange line if not provided
+}) {
+  const attribution =
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
   const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
   
-  // TODO this is a demo of react-leaflet.  Feel free to modify the CSS.
   return (
     <div className="ui-container">
       {/* See leaflet-container CSS class */}
@@ -49,7 +38,13 @@ export default function MapExample() {
           attribution={attribution}
           url={tileUrl}
         />
-        <MetroMarkers route={points}/> 
+        <MetroMarkers
+          markers={markers}
+          popup={popup}
+          markerClick={markerClick}
+          polylinePositions={polylinePositions}
+          line={line}
+        />
       </MapContainer>
     </div>
   );

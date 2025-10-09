@@ -1,0 +1,30 @@
+/*STM line colors */
+.line-1 { --line-color: #009F4D; }
+.line-2 { --line-color: #F28E1C; }
+.line-4 { --line-color: #FFD300; }
+.line-5 { --line-color: #0072BC; }
+
+/* Container */
+.routeBlocks {
+    padding: 10px;
+}
+
+/* Title*/
+.routeBlocks_title {
+    margin: 0 0 10px 0;
+}
+
+/* block container*/
+.routeBlocks_blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+/*block */
+.routeBlocks_block {
+    background-color: var(--line-color, black);
+    color: white;
+    padding: 5px 5px;
+    font-size: 15px;
+}
