@@ -107,13 +107,38 @@ function App() {
       pageUrl: `https://en.wikipedia.org/?curid=${first.pageid}`,
     };
   }
+  //thi is called by MetroMarkers when a marker is clicked
+  async function markerClick(station) {
+    const [lat, lng] = station.coordinates;
+    try {
+      const wiki = await fetchWiki(station.name);
+      setPopup({ lat, lng, ...wiki });
+    } catch {
+      setPopup({ lat, lng, title: station.name, snippet: "", pageUrl: null });
+    }
+  }
+
 
   // sorted opt this kept duplicates
   const options = [...allStations].sort((a, b) => a.name.localeCompare(b.name));
   //derive the start line - pass it to <RouteBlocks/>
   const startLineValue = (allStations.find(s => s.name === start)?.line ?? "");
 
+  //markers - one per station in the ordered trip, thsi uses coordinates from /path
+  const markers = trip
+  .filter(t => Array.isArray(t.coordinates) && t.coordinates.length === 2)
+  .map((t, i) => ({
+    name: t.name,
+    line: t.line,
+    coordinates: [Number(t.coordinates[0]), Number(t.coordinates[1])],
+    _key: `${t.name}-${t.line}-${i}`,
+  }));
+
   
+  //Polyline points from the ordered trip - also this use coordinates already provided by /path
+  const polylinePositions = trip
+  .map(t => (Array.isArray(t.coordinates) ? [Number(t.coordinates[0]), Number(t.coordinates[1])] : null))
+  .filter(Boolean);
 
 
   return (
@@ -153,6 +178,12 @@ function App() {
 
       <RouteBlocks line={startLineValue} stations={trip}/>
 
+      <MapExample
+        markers={markers}
+        popup={popup}
+        markerClick={markerClick}
+        polylinePositions={polylinePositions}
+        line={startLineValue} />
     </div>
   );
 }
