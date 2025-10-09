@@ -31,7 +31,10 @@ const LINE_COLORS = {
 //markerClick - fetch Wikipedia and set \popup
 // polylinePositions - Array<[lat, lng]> | null
 // line - 1, 2, 4,5 str
-export default function MetroMarkers({markers = [],
+export default function MetroMarkers({
+  //[{ name, line, coordinates:[lat,lng], _key }]
+  markers = [],
+  //{lat, lng, title, snippet, pageUrl} | null
   popup = null,
   markerClick = () => {},
   polylinePositions = null,

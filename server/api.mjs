@@ -62,7 +62,7 @@ try {
 
 // 1st dropdown shows name of the lilne
 function getAllStation() {
-  return STATIONS.map(({ name, line }) => ({ name, line }));
+  return STATIONS.map(({ name, line, latitude, longitude }) => ({ name, line, coordinates: [latitude, longitude], }));
 }
 //2nd dropdown shows same line as the select5ed start station
 function getStationsOnSameLine(startStName) {
@@ -70,7 +70,7 @@ function getStationsOnSameLine(startStName) {
   if (!start) {
     return null;
   }
-  return STATIONS_BY_LINE[start.line].map(({ name, line }) => ({ name, line }));
+  return STATIONS_BY_LINE[start.line].map(({ name, line, latitude, longitude }) => ({ name, line, coordinates: [latitude, longitude], }));
 }
 
 // get trip path, the stations btw start and end on a single line
@@ -92,7 +92,7 @@ function getPathOnSameLine(line, startStName, endStName) {
   let path = stationsOnLine.slice(lowIndex, highIndex + 1);
 
   // Return only name and line for each station
-  return path.map(st => ({ name: st.name, line: st.line }));
+  return path.map(st => ({ name: st.name, line: st.line, coordinates: [st.latitude, st.longitude], }));
 }
 
 //---------------------

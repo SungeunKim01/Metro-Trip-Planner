@@ -39,8 +39,6 @@ function App() {
     loadStations();
   }, []);
 
-<<<<<<< HEAD
-=======
   // fetch stations on the same line when the start change
   useEffect(() => {
     setEnd("");
@@ -90,12 +88,32 @@ function App() {
     loadTrip();
   }, [start, end, allStations]);
 
+  // Wikipedia - using normal fetch(url)
+  async function fetchWiki(stName) {
+    //convert spaces to underscores and append _Station, then encode
+    const format = encodeURI(stName.replace(/\s+/g, "_") + "_Station");
+    const base = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&formatversion=2&srsearch=";
 
->>>>>>> 0a79497 (derive line from start, fetch ordered trip on Start/End, and render RouteBlocks)
+    const res = await fetch(base + format);
+    const data = await res.json();
+    const first = data?.query?.search?.[0];
+
+    if (!first) {
+      return { title: stName, snippet: "", pageUrl: null };
+    }
+    return {
+      title: first.title,
+      snippet: first.snippet,
+      pageUrl: `https://en.wikipedia.org/?curid=${first.pageid}`,
+    };
+  }
+
   // sorted opt this kept duplicates
   const options = [...allStations].sort((a, b) => a.name.localeCompare(b.name));
   //derive the start line - pass it to <RouteBlocks/>
   const startLineValue = (allStations.find(s => s.name === start)?.line ?? "");
+
+  
 
 
   return (
@@ -104,7 +122,6 @@ function App() {
       <p>{error}</p>
       <h3>Select Start and End Stations</h3>
 
-<<<<<<< HEAD
       <label>Start Station&nbsp;</label>
       <select
         id="start"
@@ -118,9 +135,8 @@ function App() {
           </option>
         ))}
       </select>
-=======
       <div>
-          <label>End Station</label>
+          <label>End Station </label>
           <select
             id="end"
             value={end}
@@ -133,10 +149,10 @@ function App() {
               </option>
             ))}
           </select>
-        </div>
+      </div>
 
       <RouteBlocks line={startLineValue} stations={trip}/>
->>>>>>> 0a79497 (derive line from start, fetch ordered trip on Start/End, and render RouteBlocks)
+
     </div>
   );
 }
