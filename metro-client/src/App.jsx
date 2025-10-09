@@ -5,6 +5,11 @@ import RouteBlocks from './components/RouteBlocks';
 
 // wiring dropdowns and state
 function App() {
+  //Set it dynamically in React
+  useEffect(() => {
+    document.title = "Metro Trip Planner";
+  }, []);
+
   // 1st dropdown
   const [allStations, setAllStations] = useState([]);
 
